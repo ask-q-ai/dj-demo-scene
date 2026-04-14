@@ -1,0 +1,974 @@
+---
+viewport:
+  width: 960
+  height: 540
+  fit: contain
+  align: center
+features_enabled:
+  audio:
+    enabled: true
+    audio_backend: soloud
+initial_vm_state:
+  crossfader: 0.0
+  mixLabel: CENTER
+  deckA:
+    playing: false
+    src: assets/audio/voices/verse.mp3
+    sourceLabel: verse.mp3
+    track:
+      bpm: 92.0
+      firstBeatSeconds: 0.08
+      beatsPerBar: 4
+    volume: 0.575
+    loopLabel: 'off'
+  deckB:
+    playing: false
+    src: assets/audio/voices/echo.mp3
+    sourceLabel: echo.mp3
+    track:
+      bpm: 92.0
+      firstBeatSeconds: 0.12
+      beatsPerBar: 4
+    volume: 0.575
+    loopLabel: 'off'
+  lastGesture: ready
+objects:
+- id: mixer-bg
+  context: canvas
+  type: rectangle
+  position:
+    x: 0
+    y: 0
+  size:
+    width: 960
+    height: 540
+  style:
+    fillStyle: "#0F131C"
+    strokeStyle: rgba(0,0,0,0)
+    lineWidth: 0
+- id: mixer-panel
+  context: canvas
+  type: rectangle
+  position:
+    x: 24
+    y: 24
+  size:
+    width: 912
+    height: 492
+  style:
+    fillStyle: "#171E2A"
+    strokeStyle: "#334155"
+    lineWidth: 2
+    borderRadius: 8
+- id: deck-a-ring
+  context: canvas
+  type: circle
+  position:
+    x: 210
+    y: 180
+  size:
+    radius: 92
+  style:
+    fillStyle: "#1B2432"
+    strokeStyle: "#59A7FF"
+    lineWidth: 4
+- id: deck-a-center
+  context: canvas
+  type: circle
+  position:
+    x: 210
+    y: 180
+  size:
+    radius: 22
+  style:
+    fillStyle: "#59A7FF"
+    strokeStyle: "#DCEEFF"
+    lineWidth: 2
+- id: deck-b-ring
+  context: canvas
+  type: circle
+  position:
+    x: 750
+    y: 180
+  size:
+    radius: 92
+  style:
+    fillStyle: "#241C28"
+    strokeStyle: "#FF86B7"
+    lineWidth: 4
+- id: deck-b-center
+  context: canvas
+  type: circle
+  position:
+    x: 750
+    y: 180
+  size:
+    radius: 22
+  style:
+    fillStyle: "#FF86B7"
+    strokeStyle: "#FFE4F0"
+    lineWidth: 2
+- id: crossfader-rail
+  context: canvas
+  type: rectangle
+  position:
+    x: 356
+    y: 423
+  size:
+    width: 248
+    height: 12
+  style:
+    fillStyle: "#2B3443"
+    strokeStyle: "#8C97A8"
+    lineWidth: 1
+    borderRadius: 6
+- id: crossfader-knob
+  context: canvas
+  type: rectangle
+  position:
+    x: "{{ 356 + ((@vm.crossfader + 1) * 0.5) * 224 }}"
+    y: 415
+  size:
+    width: 24
+    height: 28
+  style:
+    fillStyle: "#F8FAFC"
+    strokeStyle: "#0F172A"
+    lineWidth: 1
+    borderRadius: 6
+- id: deck-a-meter-bg
+  context: canvas
+  type: rectangle
+  position:
+    x: 118
+    y: 292
+  size:
+    width: 184
+    height: 10
+  style:
+    fillStyle: "#1E293B"
+    strokeStyle: "#475569"
+    lineWidth: 1
+    borderRadius: 5
+- id: deck-a-meter-fill
+  context: canvas
+  type: rectangle
+  position:
+    x: 118
+    y: 292
+  size:
+    width: "{{ 184 * (@vm.deckA.volume ?? 0) }}"
+    height: 10
+  style:
+    fillStyle: "#59A7FF"
+    strokeStyle: rgba(0,0,0,0)
+    lineWidth: 0
+    borderRadius: 5
+- id: deck-b-meter-bg
+  context: canvas
+  type: rectangle
+  position:
+    x: 658
+    y: 292
+  size:
+    width: 184
+    height: 10
+  style:
+    fillStyle: "#2A2030"
+    strokeStyle: "#5B4658"
+    lineWidth: 1
+    borderRadius: 5
+- id: deck-b-meter-fill
+  context: canvas
+  type: rectangle
+  position:
+    x: 658
+    y: 292
+  size:
+    width: "{{ 184 * (@vm.deckB.volume ?? 0) }}"
+    height: 10
+  style:
+    fillStyle: "#FF86B7"
+    strokeStyle: rgba(0,0,0,0)
+    lineWidth: 0
+    borderRadius: 5
+- id: deck-a-play
+  context: canvas
+  type: rectangle
+  position:
+    x: 92
+    y: 330
+  size:
+    width: 90
+    height: 36
+  style:
+    fillStyle: "#0F3A61"
+    strokeStyle: "#59A7FF"
+    lineWidth: 2
+    borderRadius: 8
+  callbacks:
+    onClick: play_a
+  actions:
+    play_a:
+      sequence:
+      - play_a_audio
+      - play_a_state
+    play_a_audio:
+      audio:
+        op: play
+        channel: deck_a
+        src: "{{ @vm.deckA.src }}"
+        loop: false
+        volume: "{{ @vm.deckA.volume }}"
+        pitch: 1.0
+        track:
+          bpm: 92.0
+          firstBeatSeconds: 0.08
+          beatsPerBar: 4
+        positionBeat: 0.0
+    play_a_state:
+      stateMutations:
+      - path: vm.deckA.playing
+        operation: set
+        value: true
+      - path: vm.lastGesture
+        operation: set
+        value: play A
+- id: deck-a-stop
+  context: canvas
+  type: rectangle
+  position:
+    x: 190
+    y: 330
+  size:
+    width: 90
+    height: 36
+  style:
+    fillStyle: "#3A1820"
+    strokeStyle: "#FF86B7"
+    lineWidth: 2
+    borderRadius: 8
+  callbacks:
+    onClick: stop_a
+  actions:
+    stop_a:
+      sequence:
+      - stop_a_audio
+      - stop_a_state
+    stop_a_audio:
+      audio:
+        op: stop
+        channel: deck_a
+    stop_a_state:
+      stateMutations:
+      - path: vm.deckA.playing
+        operation: set
+        value: false
+      - path: vm.deckA.loopLabel
+        operation: set
+        value: 'off'
+      - path: vm.lastGesture
+        operation: set
+        value: stop A
+- id: deck-a-loop
+  context: canvas
+  type: rectangle
+  position:
+    x: 92
+    y: 378
+  size:
+    width: 90
+    height: 32
+  style:
+    fillStyle: "#1E293B"
+    strokeStyle: "#59A7FF"
+    lineWidth: 1
+    borderRadius: 8
+  callbacks:
+    onClick: loop_a
+  actions:
+    loop_a:
+      sequence:
+      - loop_a_audio
+      - loop_a_state
+    loop_a_audio:
+      audio:
+        op: setLoop
+        channel: deck_a
+        loopStartBeat: 0.0
+        loopEndBeat: 32.0
+        track:
+          bpm: 92.0
+          firstBeatSeconds: 0.08
+          beatsPerBar: 4
+    loop_a_state:
+      stateMutations:
+      - path: vm.deckA.loopLabel
+        operation: set
+        value: 0-32
+      - path: vm.lastGesture
+        operation: set
+        value: loop A
+- id: deck-a-cue
+  context: canvas
+  type: rectangle
+  position:
+    x: 190
+    y: 378
+  size:
+    width: 90
+    height: 32
+  style:
+    fillStyle: "#1E293B"
+    strokeStyle: "#59A7FF"
+    lineWidth: 1
+    borderRadius: 8
+  callbacks:
+    onClick: cue_a
+  actions:
+    cue_a:
+      sequence:
+      - cue_a_audio
+      - cue_a_state
+    cue_a_audio:
+      audio:
+        op: seek
+        channel: deck_a
+        positionBeat: 16.0
+        track:
+          bpm: 92.0
+          firstBeatSeconds: 0.08
+          beatsPerBar: 4
+    cue_a_state:
+      stateMutations:
+      - path: vm.lastGesture
+        operation: set
+        value: cue A
+- id: deck-b-play
+  context: canvas
+  type: rectangle
+  position:
+    x: 680
+    y: 330
+  size:
+    width: 90
+    height: 36
+  style:
+    fillStyle: "#0F3A61"
+    strokeStyle: "#59A7FF"
+    lineWidth: 2
+    borderRadius: 8
+  callbacks:
+    onClick: play_b
+  actions:
+    play_b:
+      sequence:
+      - play_b_audio
+      - play_b_state
+    play_b_audio:
+      audio:
+        op: play
+        channel: deck_b
+        src: "{{ @vm.deckB.src }}"
+        loop: false
+        volume: "{{ @vm.deckB.volume }}"
+        pitch: 1.0
+        track:
+          bpm: 92.0
+          firstBeatSeconds: 0.12
+          beatsPerBar: 4
+        positionBeat: 0.0
+    play_b_state:
+      stateMutations:
+      - path: vm.deckB.playing
+        operation: set
+        value: true
+      - path: vm.lastGesture
+        operation: set
+        value: play B
+- id: deck-b-stop
+  context: canvas
+  type: rectangle
+  position:
+    x: 778
+    y: 330
+  size:
+    width: 90
+    height: 36
+  style:
+    fillStyle: "#3A1820"
+    strokeStyle: "#FF86B7"
+    lineWidth: 2
+    borderRadius: 8
+  callbacks:
+    onClick: stop_b
+  actions:
+    stop_b:
+      sequence:
+      - stop_b_audio
+      - stop_b_state
+    stop_b_audio:
+      audio:
+        op: stop
+        channel: deck_b
+    stop_b_state:
+      stateMutations:
+      - path: vm.deckB.playing
+        operation: set
+        value: false
+      - path: vm.deckB.loopLabel
+        operation: set
+        value: 'off'
+      - path: vm.lastGesture
+        operation: set
+        value: stop B
+- id: deck-b-loop
+  context: canvas
+  type: rectangle
+  position:
+    x: 680
+    y: 378
+  size:
+    width: 90
+    height: 32
+  style:
+    fillStyle: "#1E293B"
+    strokeStyle: "#FF86B7"
+    lineWidth: 1
+    borderRadius: 8
+  callbacks:
+    onClick: loop_b
+  actions:
+    loop_b:
+      sequence:
+      - loop_b_audio
+      - loop_b_state
+    loop_b_audio:
+      audio:
+        op: setLoop
+        channel: deck_b
+        loopStartBeat: 16.0
+        loopEndBeat: 48.0
+        track:
+          bpm: 92.0
+          firstBeatSeconds: 0.12
+          beatsPerBar: 4
+    loop_b_state:
+      stateMutations:
+      - path: vm.deckB.loopLabel
+        operation: set
+        value: 16-48
+      - path: vm.lastGesture
+        operation: set
+        value: loop B
+- id: deck-b-cue
+  context: canvas
+  type: rectangle
+  position:
+    x: 778
+    y: 378
+  size:
+    width: 90
+    height: 32
+  style:
+    fillStyle: "#1E293B"
+    strokeStyle: "#FF86B7"
+    lineWidth: 1
+    borderRadius: 8
+  callbacks:
+    onClick: cue_b
+  actions:
+    cue_b:
+      sequence:
+      - cue_b_audio
+      - cue_b_state
+    cue_b_audio:
+      audio:
+        op: seek
+        channel: deck_b
+        positionBeat: 24.0
+        track:
+          bpm: 92.0
+          firstBeatSeconds: 0.12
+          beatsPerBar: 4
+    cue_b_state:
+      stateMutations:
+      - path: vm.lastGesture
+        operation: set
+        value: cue B
+- id: cross-left-btn
+  context: canvas
+  type: rectangle
+  position:
+    x: 344
+    y: 456
+  size:
+    width: 76
+    height: 32
+  style:
+    fillStyle: "#172554"
+    strokeStyle: "#59A7FF"
+    lineWidth: 1
+    borderRadius: 8
+  callbacks:
+    onClick: cross_left
+  actions:
+    cross_left:
+      sequence:
+      - cross_left_a
+      - cross_left_b
+      - cross_left_state
+    cross_left_a:
+      audio:
+        op: setVolume
+        channel: deck_a
+        volume: 1.0
+    cross_left_b:
+      audio:
+        op: setVolume
+        channel: deck_b
+        volume: 0.15
+    cross_left_state:
+      stateMutations:
+      - path: vm.crossfader
+        operation: set
+        value: -1.0
+      - path: vm.mixLabel
+        operation: set
+        value: LEFT
+      - path: vm.deckA.volume
+        operation: set
+        value: 1.0
+      - path: vm.deckB.volume
+        operation: set
+        value: 0.15
+      - path: vm.lastGesture
+        operation: set
+        value: cross left
+- id: cross-center-btn
+  context: canvas
+  type: rectangle
+  position:
+    x: 442
+    y: 456
+  size:
+    width: 76
+    height: 32
+  style:
+    fillStyle: "#1F2937"
+    strokeStyle: "#E2E8F0"
+    lineWidth: 1
+    borderRadius: 8
+  callbacks:
+    onClick: cross_center
+  actions:
+    cross_center:
+      sequence:
+      - cross_center_a
+      - cross_center_b
+      - cross_center_state
+    cross_center_a:
+      audio:
+        op: setVolume
+        channel: deck_a
+        volume: 0.575
+    cross_center_b:
+      audio:
+        op: setVolume
+        channel: deck_b
+        volume: 0.575
+    cross_center_state:
+      stateMutations:
+      - path: vm.crossfader
+        operation: set
+        value: 0.0
+      - path: vm.mixLabel
+        operation: set
+        value: CENTER
+      - path: vm.deckA.volume
+        operation: set
+        value: 0.575
+      - path: vm.deckB.volume
+        operation: set
+        value: 0.575
+      - path: vm.lastGesture
+        operation: set
+        value: cross center
+- id: cross-right-btn
+  context: canvas
+  type: rectangle
+  position:
+    x: 540
+    y: 456
+  size:
+    width: 76
+    height: 32
+  style:
+    fillStyle: "#4A102A"
+    strokeStyle: "#FF86B7"
+    lineWidth: 1
+    borderRadius: 8
+  callbacks:
+    onClick: cross_right
+  actions:
+    cross_right:
+      sequence:
+      - cross_right_a
+      - cross_right_b
+      - cross_right_state
+    cross_right_a:
+      audio:
+        op: setVolume
+        channel: deck_a
+        volume: 0.15
+    cross_right_b:
+      audio:
+        op: setVolume
+        channel: deck_b
+        volume: 1.0
+    cross_right_state:
+      stateMutations:
+      - path: vm.crossfader
+        operation: set
+        value: 1.0
+      - path: vm.mixLabel
+        operation: set
+        value: RIGHT
+      - path: vm.deckA.volume
+        operation: set
+        value: 0.15
+      - path: vm.deckB.volume
+        operation: set
+        value: 1.0
+      - path: vm.lastGesture
+        operation: set
+        value: cross right
+- id: deck-a-spectrum
+  context: dom
+  type: viewer
+  position:
+    x: 72
+    y: 72
+  size:
+    width: 276
+    height: 64
+  properties:
+    viewer:
+      kind: app
+      renderType: qpectrum-live-view
+      metadata:
+        channel: deck_a
+        mode: bars
+        bins: 48
+        accentColor: "#59A7FF"
+- id: deck-b-spectrum
+  context: dom
+  type: viewer
+  position:
+    x: 612
+    y: 72
+  size:
+    width: 276
+    height: 64
+  properties:
+    viewer:
+      kind: app
+      renderType: qpectrum-live-view
+      metadata:
+        channel: deck_b
+        mode: bars
+        bins: 48
+        accentColor: "#FF86B7"
+- id: deck-a-timeline
+  context: dom
+  type: viewer
+  position:
+    x: 72
+    y: 432
+  size:
+    width: 244
+    height: 44
+  properties:
+    viewer:
+      kind: app
+      renderType: deck-track-timeline
+      metadata:
+        channel: deck_a
+        showCueMarkers: true
+        showLoopRegion: true
+        showBeatTicks: true
+- id: deck-b-timeline
+  context: dom
+  type: viewer
+  position:
+    x: 644
+    y: 432
+  size:
+    width: 244
+    height: 44
+  properties:
+    viewer:
+      kind: app
+      renderType: deck-track-timeline
+      metadata:
+        channel: deck_b
+        showCueMarkers: true
+        showLoopRegion: true
+        showBeatTicks: true
+- id: key-controller
+  context: canvas
+  type: rectangle
+  position:
+    x: -40
+    y: -40
+  size:
+    width: 1
+    height: 1
+  style:
+    fillStyle: rgba(0,0,0,0)
+    strokeStyle: rgba(0,0,0,0)
+    lineWidth: 0
+  callbacks:
+    onKeyDown:
+      '1': play_a
+      '2': stop_a
+      '3': loop_a
+      '4': cue_a
+      '8': play_b
+      '9': stop_b
+      '0': loop_b
+      "-": cue_b
+      q: cross_left
+      w: cross_center
+      e: cross_right
+  actions:
+    play_a:
+      sequence:
+      - deck-a-play.play_a
+    stop_a:
+      sequence:
+      - deck-a-stop.stop_a
+    loop_a:
+      sequence:
+      - deck-a-loop.loop_a
+    cue_a:
+      sequence:
+      - deck-a-cue.cue_a
+    play_b:
+      sequence:
+      - deck-b-play.play_b
+    stop_b:
+      sequence:
+      - deck-b-stop.stop_b
+    loop_b:
+      sequence:
+      - deck-b-loop.loop_b
+    cue_b:
+      sequence:
+      - deck-b-cue.cue_b
+    cross_left:
+      sequence:
+      - cross-left-btn.cross_left
+    cross_center:
+      sequence:
+      - cross-center-btn.cross_center
+    cross_right:
+      sequence:
+      - cross-right-btn.cross_right
+- id: title
+  context: dom
+  type: div
+  position:
+    x: 36
+    y: 22
+  properties:
+    text: DJ DEMO SCENE
+  style:
+    color: "#F8FAFC"
+    fontSize: 20
+    fontFamily: monospace
+    fontWeight: bold
+- id: subtitle
+  context: dom
+  type: div
+  position:
+    x: 36
+    y: 48
+  properties:
+    text: 1/2/3/4 deck A | 8/9/0/- deck B | Q/W/E crossfader
+  style:
+    color: rgba(248,250,252,0.75)
+    fontSize: 12
+    fontFamily: monospace
+- id: deck-a-label
+  context: dom
+  type: div
+  position:
+    x: 130
+    y: 308
+  properties:
+    text: "A {{ @vm.deckA.sourceLabel }} | {{ @vm.deckA.loopLabel }}"
+  style:
+    color: "#BFDBFE"
+    fontSize: 12
+    fontFamily: monospace
+- id: deck-b-label
+  context: dom
+  type: div
+  position:
+    x: 670
+    y: 308
+  properties:
+    text: "B {{ @vm.deckB.sourceLabel }} | {{ @vm.deckB.loopLabel }}"
+  style:
+    color: "#FBCFE8"
+    fontSize: 12
+    fontFamily: monospace
+- id: mix-label
+  context: dom
+  type: div
+  position:
+    x: 378
+    y: 394
+  properties:
+    text: "MIX {{ @vm.mixLabel }} | {{ @vm.lastGesture }}"
+  style:
+    color: "#E2E8F0"
+    fontSize: 13
+    fontFamily: monospace
+- id: deck-a-play-label
+  context: dom
+  type: div
+  position:
+    x: 115
+    y: 340
+  properties:
+    text: PLAY
+  style:
+    color: "#F8FAFC"
+    fontSize: 12
+    fontFamily: monospace
+    fontWeight: bold
+- id: deck-a-stop-label
+  context: dom
+  type: div
+  position:
+    x: 214
+    y: 340
+  properties:
+    text: STOP
+  style:
+    color: "#F8FAFC"
+    fontSize: 12
+    fontFamily: monospace
+    fontWeight: bold
+- id: deck-a-loop-label
+  context: dom
+  type: div
+  position:
+    x: 114
+    y: 386
+  properties:
+    text: LOOP
+  style:
+    color: "#F8FAFC"
+    fontSize: 11
+    fontFamily: monospace
+- id: deck-a-cue-label
+  context: dom
+  type: div
+  position:
+    x: 214
+    y: 386
+  properties:
+    text: CUE
+  style:
+    color: "#F8FAFC"
+    fontSize: 11
+    fontFamily: monospace
+- id: deck-b-play-label
+  context: dom
+  type: div
+  position:
+    x: 704
+    y: 340
+  properties:
+    text: PLAY
+  style:
+    color: "#F8FAFC"
+    fontSize: 12
+    fontFamily: monospace
+    fontWeight: bold
+- id: deck-b-stop-label
+  context: dom
+  type: div
+  position:
+    x: 802
+    y: 340
+  properties:
+    text: STOP
+  style:
+    color: "#F8FAFC"
+    fontSize: 12
+    fontFamily: monospace
+    fontWeight: bold
+- id: deck-b-loop-label
+  context: dom
+  type: div
+  position:
+    x: 702
+    y: 386
+  properties:
+    text: LOOP
+  style:
+    color: "#F8FAFC"
+    fontSize: 11
+    fontFamily: monospace
+- id: deck-b-cue-label
+  context: dom
+  type: div
+  position:
+    x: 804
+    y: 386
+  properties:
+    text: CUE
+  style:
+    color: "#F8FAFC"
+    fontSize: 11
+    fontFamily: monospace
+- id: cross-left-label
+  context: dom
+  type: div
+  position:
+    x: 364
+    y: 464
+  properties:
+    text: LEFT
+  style:
+    color: "#F8FAFC"
+    fontSize: 11
+    fontFamily: monospace
+- id: cross-center-label
+  context: dom
+  type: div
+  position:
+    x: 456
+    y: 464
+  properties:
+    text: CTR
+  style:
+    color: "#F8FAFC"
+    fontSize: 11
+    fontFamily: monospace
+- id: cross-right-label
+  context: dom
+  type: div
+  position:
+    x: 558
+    y: 464
+  properties:
+    text: RIGHT
+  style:
+    color: "#F8FAFC"
+    fontSize: 11
+    fontFamily: monospace

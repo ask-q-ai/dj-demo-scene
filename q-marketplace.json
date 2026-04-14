@@ -1,0 +1,16 @@
+{
+  "version": "1",
+  "kind": "visman",
+  "id": "dj-demo-scene",
+  "name": "DJ Demo Scene",
+  "description": "Standalone dual-deck DJ mixer scene for the VisMan marketplace rewrite batch.",
+  "entry": "scene.yaml",
+  "tags": [
+    "dj",
+    "audio",
+    "scene"
+  ],
+  "sources": [
+    "scene.yaml"
+  ]
+}
